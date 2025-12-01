@@ -1,0 +1,8 @@
+.home-page {
+    min-height: 100vh;
+    background-color: var(--bg-secondary);
+}
+
+.scroll-content {
+    padding-bottom: 20px;
+}
