@@ -5,8 +5,10 @@ import QRScanner from './pages/QRScanner'
 import RestaurantProfile from './pages/RestaurantProfile'
 import Layout from './components/Layout'
 import { OrderProvider } from './context/OrderContext'
-
+import { AuthProvider } from './context/AuthContext'
 import Checkout from './pages/Checkout'
+import RegisterConsumer from './pages/RegisterConsumer'
+import RegisterBusiness from './pages/RegisterBusiness'
 
 function App() {
   const [theme, setTheme] = useState('light')
@@ -20,16 +22,20 @@ function App() {
   }
 
   return (
-    <OrderProvider>
-      <Layout>
-        <Routes>
-          <Route path="/" element={<Home toggleTheme={toggleTheme} currentTheme={theme} />} />
-          <Route path="/scanner" element={<QRScanner />} />
-          <Route path="/restaurant/:id" element={<RestaurantProfile />} />
-          <Route path="/checkout" element={<Checkout />} />
-        </Routes>
-      </Layout>
-    </OrderProvider>
+    <AuthProvider>
+      <OrderProvider>
+        <Layout toggleTheme={toggleTheme} currentTheme={theme}>
+          <Routes>
+            <Route path="/" element={<Home toggleTheme={toggleTheme} currentTheme={theme} />} />
+            <Route path="/scanner" element={<QRScanner />} />
+            <Route path="/restaurant/:id" element={<RestaurantProfile />} />
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/register/consumer" element={<RegisterConsumer />} />
+            <Route path="/register/business" element={<RegisterBusiness />} />
+          </Routes>
+        </Layout>
+      </OrderProvider>
+    </AuthProvider>
   )
 }
 
