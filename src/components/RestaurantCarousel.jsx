@@ -1,5 +1,6 @@
 import React from 'react';
 import { Star, Clock } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import '../styles/RestaurantCarousel.css';
 
 const restaurants = [
@@ -38,7 +39,7 @@ const RestaurantCarousel = () => {
             </div>
             <div className="carousel-container">
                 {restaurants.map((rest) => (
-                    <div key={rest.id} className="restaurant-card">
+                    <Link to={`/restaurant/${rest.id}`} key={rest.id} className="restaurant-card" style={{ textDecoration: 'none' }}>
                         <div className="card-image" style={{ backgroundImage: `url(${rest.image})` }}></div>
                         <div className="card-content">
                             <h3>{rest.name}</h3>
@@ -55,7 +56,7 @@ const RestaurantCarousel = () => {
                             </div>
                             <p className="category">{rest.category}</p>
                         </div>
-                    </div>
+                    </Link>
                 ))}
             </div>
         </div>

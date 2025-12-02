@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react'
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import { Routes, Route } from 'react-router-dom'
 import Home from './pages/Home'
 import QRScanner from './pages/QRScanner'
 import RestaurantProfile from './pages/RestaurantProfile'
 import Layout from './components/Layout'
+import { OrderProvider } from './context/OrderContext'
+
+import Checkout from './pages/Checkout'
 
 function App() {
   const [theme, setTheme] = useState('light')
@@ -17,15 +20,16 @@ function App() {
   }
 
   return (
-    <Router>
+    <OrderProvider>
       <Layout>
         <Routes>
           <Route path="/" element={<Home toggleTheme={toggleTheme} currentTheme={theme} />} />
           <Route path="/scanner" element={<QRScanner />} />
-          <Route path="/profile" element={<RestaurantProfile />} />
+          <Route path="/restaurant/:id" element={<RestaurantProfile />} />
+          <Route path="/checkout" element={<Checkout />} />
         </Routes>
       </Layout>
-    </Router>
+    </OrderProvider>
   )
 }
 

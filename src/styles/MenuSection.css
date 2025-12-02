@@ -1,0 +1,15 @@
+.menu-section {
+    padding: 16px;
+}
+
+.category-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--text-primary);
+}
+
+.products-list {
+    display: flex;
+    flex-direction: column;
+}

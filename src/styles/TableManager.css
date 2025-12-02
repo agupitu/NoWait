@@ -1,0 +1,118 @@
+.table-manager {
+    padding: 16px;
+    background-color: var(--bg-secondary);
+}
+
+.status-card {
+    background-color: var(--card-bg);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 16px;
+}
+
+.status-info h3 {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+}
+
+.count {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.table-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent-color);
+}
+
+.scan-btn {
+    background-color: var(--text-primary);
+    color: var(--bg-primary);
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.status-badge {
+    background-color: rgba(52, 199, 89, 0.1);
+    color: var(--success-color);
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.diners-section {
+    padding: 0 4px;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.diners-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.diner-chip {
+    background-color: var(--card-bg);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--divider);
+}
+
+.add-diner-btn {
+    background-color: transparent;
+    border: 1px dashed var(--text-secondary);
+    color: var(--text-secondary);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.add-diner-form {
+    display: flex;
+    align-items: center;
+    background-color: var(--card-bg);
+    border-radius: 20px;
+    padding: 4px 8px 4px 16px;
+    box-shadow: var(--shadow-sm);
+}
+
+.add-diner-form input {
+    border: none;
+    outline: none;
+    background: transparent;
+    width: 80px;
+    font-size: 14px;
+    color: var(--text-primary);
+}
+
+.add-diner-form button {
+    padding: 4px;
+    color: var(--accent-color);
+}

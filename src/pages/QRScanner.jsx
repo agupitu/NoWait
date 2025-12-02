@@ -2,31 +2,39 @@ import React, { useEffect, useState } from 'react';
 import { Html5QrcodeScanner } from 'html5-qrcode';
 import { useNavigate } from 'react-router-dom';
 import { validateTableCode } from '../services/TableService';
+import { useOrder } from '../context/OrderContext';
 import { ArrowLeft, ScanLine, Keyboard } from 'lucide-react';
 import '../styles/QRScanner.css';
 
 const QRScanner = () => {
-    const [scanResult, setScanResult] = useState(null);
     const [manualCode, setManualCode] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [viewMode, setViewMode] = useState('camera'); // 'camera' or 'manual'
     const navigate = useNavigate();
+    const { scanTable } = useOrder();
 
     useEffect(() => {
         let scanner;
         if (viewMode === 'camera') {
-            scanner = new Html5QrcodeScanner(
-                "reader",
-                { fps: 10, qrbox: { width: 250, height: 250 } },
-                false
-            );
-            scanner.render(onScanSuccess, onScanFailure);
+            // Small delay to ensure DOM element exists
+            const timer = setTimeout(() => {
+                scanner = new Html5QrcodeScanner(
+                    "reader",
+                    { fps: 10, qrbox: { width: 250, height: 250 } },
+                    false
+                );
+                scanner.render(onScanSuccess, onScanFailure);
+            }, 100);
+
+            return () => clearTimeout(timer);
         }
 
         function onScanSuccess(decodedText) {
+            if (scanner) {
+                scanner.clear().catch(console.error);
+            }
             handleValidation(decodedText);
-            if (scanner) scanner.clear();
         }
 
         function onScanFailure(error) {
@@ -45,10 +53,14 @@ const QRScanner = () => {
         setError('');
         try {
             const result = await validateTableCode(code);
-            navigate('/profile', { state: { tableData: result.data } });
+            // Update context
+            scanTable(result.data.tableId);
+            // Navigate to restaurant profile (using mock ID 1 for now to match profile data)
+            navigate('/restaurant/1');
         } catch (err) {
-            setError(err.message);
-            // Re-initialize scanner if needed or keep showing error
+            setError(err.message || 'Error al validar el código');
+            // If error, we might want to re-enable scanner if in camera mode
+            // But for now, user can just try again or switch modes
         } finally {
             setLoading(false);
         }

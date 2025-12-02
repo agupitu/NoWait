@@ -37,6 +37,45 @@
     color: var(--accent-color);
 }
 
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: calc(60px + var(--safe-area-bottom));
+    background-color: rgba(255, 255, 255, 0.85);
+    /* Translucent for blur */
+    border-top: 1px solid var(--divider);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding-bottom: var(--safe-area-bottom);
+    z-index: 1000;
+    box-shadow: 0 -1px 10px rgba(0, 0, 0, 0.05);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+[data-theme='dark'] .bottom-nav {
+    background-color: rgba(28, 28, 30, 0.85);
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    font-size: 10px;
+    gap: 4px;
+    width: 60px;
+    transition: color 0.2s;
+}
+
+.nav-item.active {
+    color: var(--accent-color);
+}
+
 .qr-container {
     position: relative;
     top: -20px;
@@ -53,6 +92,16 @@
     justify-content: center;
     box-shadow: 0 4px 12px rgba(255, 59, 48, 0.4);
     transition: transform 0.2s;
+    z-index: 1001;
+    /* Ensure it's above everything */
+    cursor: pointer;
+    position: relative;
+    /* For z-index to work */
+}
+
+.qr-button svg {
+    pointer-events: none;
+    /* Ensure icon doesn't block click */
 }
 
 .qr-button:active {
