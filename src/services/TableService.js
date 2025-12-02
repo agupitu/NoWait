@@ -1,6 +1,6 @@
 // Simulation of a backend service
 const VALID_TABLE_CODES = [
-    'TABLE1', 'TABLE2', 'VIP1', 'BAR5'
+    'TABLE1', 'TABLE2', 'VIP1', 'BAR5', '1234'
 ];
 
 export const validateTableCode = async (code) => {

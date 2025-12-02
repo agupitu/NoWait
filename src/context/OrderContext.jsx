@@ -10,11 +10,18 @@ export const OrderProvider = ({ children }) => {
     const [cart, setCart] = useState([]); // [{ product, quantity, diners: [] }]
     const [availableTables, setAvailableTables] = useState(4); // Mock data
 
-    const scanTable = (tableId) => {
+    const scanTable = (tableId, pax = 1) => {
         // Simulate scanning a QR code
         if (!activeTable) {
-            setActiveTable({ id: tableId, name: `Mesa ${tableId}` });
+            setActiveTable({ id: tableId, name: `Mesa ${tableId}`, pax });
             setAvailableTables((prev) => Math.max(0, prev - 1));
+
+            // Optional: Initialize diners based on pax
+            const initialDiners = Array.from({ length: pax }, (_, i) => ({
+                id: Date.now() + i,
+                name: `Comensal ${i + 1}`
+            }));
+            setDiners(initialDiners);
         }
     };
 

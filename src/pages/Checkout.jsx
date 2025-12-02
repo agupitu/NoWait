@@ -1,10 +1,23 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useOrder } from '../context/OrderContext';
 import { Link } from 'react-router-dom';
 
 const Checkout = () => {
     const { cart, diners } = useOrder();
-    const total = cart.reduce((acc, item) => acc + (item.product.price * item.quantity), 0);
+    const [tipPercentage, setTipPercentage] = useState(10); // Default 10%
+    const [customTip, setCustomTip] = useState('');
+
+    const subtotal = cart.reduce((acc, item) => acc + (item.product.price * item.quantity), 0);
+
+    const getTipAmount = () => {
+        if (tipPercentage === 'custom') {
+            return parseFloat(customTip) || 0;
+        }
+        return subtotal * (tipPercentage / 100);
+    };
+
+    const tipAmount = getTipAmount();
+    const total = subtotal + tipAmount;
 
     // Helper to get diner names from IDs
     const getDinerNames = (dinerIds) => {
@@ -21,6 +34,7 @@ const Checkout = () => {
         // Initialize totals for all known diners
         diners.forEach(d => totals[d.id] = 0);
 
+        // Calculate base share from items
         cart.forEach(item => {
             const itemTotal = item.product.price * item.quantity;
             const splitCount = item.diners.length;
@@ -31,12 +45,21 @@ const Checkout = () => {
                     if (totals[dinerId] !== undefined) {
                         totals[dinerId] += splitAmount;
                     } else {
-                        // Handle case where diner might have been removed or is unknown
                         totals[dinerId] = (totals[dinerId] || 0) + splitAmount;
                     }
                 });
             }
         });
+
+        // Distribute tip proportionally
+        if (subtotal > 0 && tipAmount > 0) {
+            Object.keys(totals).forEach(dinerId => {
+                const userShare = totals[dinerId];
+                const userSharePercentage = userShare / subtotal;
+                const userTipShare = tipAmount * userSharePercentage;
+                totals[dinerId] += userTipShare;
+            });
+        }
 
         return totals;
     };
@@ -71,19 +94,96 @@ const Checkout = () => {
                         </div>
                     ))}
 
-                    {/* Total */}
+                    {/* Tip Section */}
+                    <div style={{
+                        padding: '20px',
+                        backgroundColor: 'var(--card-bg)',
+                        borderRadius: '12px',
+                        boxShadow: 'var(--shadow-sm)'
+                    }}>
+                        <h3 style={{ fontSize: '16px', marginBottom: '12px' }}>Propina</h3>
+                        <div style={{ display: 'flex', gap: '8px', marginBottom: '12px', flexWrap: 'wrap' }}>
+                            {[0, 5, 10, 15, 20].map((pct) => (
+                                <button
+                                    key={pct}
+                                    onClick={() => { setTipPercentage(pct); setCustomTip(''); }}
+                                    style={{
+                                        padding: '8px 16px',
+                                        borderRadius: '20px',
+                                        border: '1px solid var(--accent-color)',
+                                        backgroundColor: tipPercentage === pct ? 'var(--accent-color)' : 'transparent',
+                                        color: tipPercentage === pct ? 'white' : 'var(--accent-color)',
+                                        fontWeight: '600',
+                                        fontSize: '14px'
+                                    }}
+                                >
+                                    {pct === 0 ? 'No' : `${pct}%`}
+                                </button>
+                            ))}
+                            <button
+                                onClick={() => setTipPercentage('custom')}
+                                style={{
+                                    padding: '8px 16px',
+                                    borderRadius: '20px',
+                                    border: '1px solid var(--accent-color)',
+                                    backgroundColor: tipPercentage === 'custom' ? 'var(--accent-color)' : 'transparent',
+                                    color: tipPercentage === 'custom' ? 'white' : 'var(--accent-color)',
+                                    fontWeight: '600',
+                                    fontSize: '14px'
+                                }}
+                            >
+                                Otro
+                            </button>
+                        </div>
+                        {tipPercentage === 'custom' && (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <span>$</span>
+                                <input
+                                    type="number"
+                                    value={customTip}
+                                    onChange={(e) => setCustomTip(e.target.value)}
+                                    placeholder="Monto"
+                                    style={{
+                                        padding: '8px',
+                                        borderRadius: '8px',
+                                        border: '1px solid var(--divider)',
+                                        width: '100px'
+                                    }}
+                                />
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Totals */}
                     <div style={{
                         marginTop: '10px',
                         padding: '20px',
                         backgroundColor: 'var(--card-bg)',
                         borderRadius: '12px',
                         display: 'flex',
-                        justifyContent: 'space-between',
-                        fontSize: '18px',
-                        fontWeight: '700'
+                        flexDirection: 'column',
+                        gap: '8px'
                     }}>
-                        <span>Total</span>
-                        <span>${total.toFixed(2)}</span>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', color: 'var(--text-secondary)' }}>
+                            <span>Subtotal</span>
+                            <span>${subtotal.toFixed(2)}</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', color: 'var(--text-secondary)' }}>
+                            <span>Propina</span>
+                            <span>${tipAmount.toFixed(2)}</span>
+                        </div>
+                        <div style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            fontSize: '20px',
+                            fontWeight: '700',
+                            marginTop: '8px',
+                            paddingTop: '8px',
+                            borderTop: '1px solid var(--divider)'
+                        }}>
+                            <span>Total</span>
+                            <span>${total.toFixed(2)}</span>
+                        </div>
                     </div>
 
                     {/* Per Person Summary */}
@@ -95,7 +195,7 @@ const Checkout = () => {
                             borderRadius: '12px',
                             border: '1px solid #90caf9'
                         }}>
-                            <h3 style={{ fontSize: '16px', marginBottom: '12px', color: '#1565c0' }}>Resumen por Persona</h3>
+                            <h3 style={{ fontSize: '16px', marginBottom: '12px', color: '#1565c0' }}>Resumen por Persona (incl. propina)</h3>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                                 {diners.map(diner => (
                                     <div key={diner.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px' }}>
