@@ -5,18 +5,16 @@ const AuthContext = createContext();
 export const useAuth = () => useContext(AuthContext);
 
 export const AuthProvider = ({ children }) => {
-    const [user, setUser] = useState(null); // { name, email, type: 'consumer' | 'business' }
-
-    useEffect(() => {
-        // Check for existing session
+    const [user, setUser] = useState(() => {
         const storedUser = localStorage.getItem('currentUser');
-        if (storedUser) {
-            setUser(JSON.parse(storedUser));
-        }
-    }, []);
+        return storedUser ? JSON.parse(storedUser) : null;
+    });
+
+    // useEffect removed as initialization is now synchronous
 
     const register = (type, data) => {
         const newUser = { ...data, type, id: Date.now() };
+        console.log('Registering user:', newUser);
 
         // Simulate separate databases
         const dbKey = type === 'consumer' ? 'db_consumers' : 'db_businesses';
@@ -34,6 +32,7 @@ export const AuthProvider = ({ children }) => {
         // Set session
         localStorage.setItem('currentUser', JSON.stringify(newUser));
         setUser(newUser);
+        console.log('User set in state:', newUser);
         return newUser;
     };
 

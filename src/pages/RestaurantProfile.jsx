@@ -1,12 +1,17 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { useMenu } from '../context/MenuContext';
 import ProfileHeader from '../components/profile/ProfileHeader';
 import TableManager from '../components/profile/TableManager';
 import MenuSection from '../components/profile/MenuSection';
 import ProductModal from '../components/profile/ProductModal';
 import CartFloatingButton from '../components/profile/CartFloatingButton';
+import BusinessFloatingButton from '../components/profile/BusinessFloatingButton';
+import AddCategoryModal from '../components/profile/AddCategoryModal';
+import AddProductModal from '../components/profile/AddProductModal';
 
-// Mock Data
+// Mock Data for Restaurant Info (Static for now)
 const RESTAURANT_DATA = {
     id: 1,
     name: 'El Sabor Auténtico',
@@ -17,59 +22,27 @@ const RESTAURANT_DATA = {
     image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
 };
 
-const MENU_DATA = [
-    {
-        id: 1,
-        title: 'Populares',
-        products: [
-            {
-                id: 101,
-                name: 'Tacos al Pastor',
-                price: 12.00,
-                description: 'Tres tacos de cerdo marinado con piña, cilantro y cebolla.',
-                image: 'https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-                rating: 4.9,
-                reviews: [
-                    { user: 'Carlos', rating: 5, comment: 'Los mejores tacos que he probado!' },
-                    { user: 'Ana', rating: 4, comment: 'Muy ricos, pero un poco picantes.' }
-                ]
-            },
-            {
-                id: 102,
-                name: 'Guacamole & Chips',
-                price: 8.50,
-                description: 'Guacamole fresco hecho al momento con totopos caseros.',
-                image: 'https://images.unsplash.com/photo-1604542031656-707069f76266?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-                rating: 4.7
-            }
-        ]
-    },
-    {
-        id: 2,
-        title: 'Platos Fuertes',
-        products: [
-            {
-                id: 201,
-                name: 'Enchiladas Verdes',
-                price: 14.00,
-                description: 'Tortillas rellenas de pollo bañadas en salsa verde y queso gratinado.',
-                image: 'https://images.unsplash.com/photo-1534352956036-c01ac18bd980?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-                rating: 4.6
-            }
-        ]
-    }
-];
-
 const RestaurantProfile = () => {
     const { id } = useParams();
+    const { user } = useAuth();
+    const { getMenu, addCategory, addProduct } = useMenu();
+
     const [selectedProduct, setSelectedProduct] = useState(null);
+    const [showCategoryModal, setShowCategoryModal] = useState(false);
+    const [showProductModal, setShowProductModal] = useState(false);
+
+    const menuData = getMenu(id);
+
+    // Fallback to localStorage if context is not yet updated
+    const currentUser = user || JSON.parse(localStorage.getItem('currentUser'));
+    const isBusinessOwner = currentUser?.type === 'business';
 
     return (
         <div style={{ paddingBottom: '100px', backgroundColor: 'var(--bg-secondary)', minHeight: '100vh' }}>
             <ProfileHeader restaurant={RESTAURANT_DATA} />
             <TableManager />
 
-            {MENU_DATA.map((section) => (
+            {menuData.map((section) => (
                 <MenuSection
                     key={section.id}
                     title={section.title}
@@ -78,7 +51,14 @@ const RestaurantProfile = () => {
                 />
             ))}
 
-            <CartFloatingButton />
+            {isBusinessOwner ? (
+                <BusinessFloatingButton
+                    onAddCategory={() => setShowCategoryModal(true)}
+                    onAddProduct={() => setShowProductModal(true)}
+                />
+            ) : (
+                <CartFloatingButton />
+            )}
 
             {selectedProduct && (
                 <ProductModal
@@ -86,6 +66,27 @@ const RestaurantProfile = () => {
                     onClose={() => setSelectedProduct(null)}
                 />
             )}
+
+            {showCategoryModal && (
+                <AddCategoryModal
+                    onClose={() => setShowCategoryModal(false)}
+                    onSave={(title) => addCategory(id, title)}
+                />
+            )}
+
+            {showProductModal && (
+                <AddProductModal
+                    categories={menuData}
+                    onClose={() => setShowProductModal(false)}
+                    onSave={(categoryId, product) => addProduct(id, categoryId, product)}
+                />
+            )}
+            {/* DEBUG INFO */}
+            <div style={{ padding: '10px', background: '#eee', fontSize: '10px', wordBreak: 'break-all' }}>
+                User: {JSON.stringify(user)} <br />
+                Type: {user?.type} <br />
+                IsOwner: {isBusinessOwner ? 'YES' : 'NO'}
+            </div>
         </div>
     );
 };
