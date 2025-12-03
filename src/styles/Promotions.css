@@ -2,6 +2,18 @@
     padding: 16px;
     margin-top: -30px;
     /* Overlap with TopBar */
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 20px;
+    /* Space for scrollbar/shadow */
+}
+
+.promotions-container::-webkit-scrollbar {
+    display: none;
+    /* Hide scrollbar for cleaner look */
 }
 
 .promo-card {
@@ -14,6 +26,15 @@
     box-shadow: var(--shadow-md);
     position: relative;
     overflow: hidden;
+    min-width: 300px;
+    /* Fixed width for carousel items */
+    scroll-snap-align: start;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.promo-card:active {
+    transform: scale(0.98);
 }
 
 .promo-icon {

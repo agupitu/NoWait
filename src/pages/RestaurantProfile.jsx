@@ -10,6 +10,8 @@ import CartFloatingButton from '../components/profile/CartFloatingButton';
 import BusinessFloatingButton from '../components/profile/BusinessFloatingButton';
 import AddCategoryModal from '../components/profile/AddCategoryModal';
 import AddProductModal from '../components/profile/AddProductModal';
+import { PROMOTIONS } from '../data/mockPromotions';
+import '../styles/Promotions.css';
 
 // Mock Data for Restaurant Info (Static for now)
 const RESTAURANT_DATA = {
@@ -32,6 +34,7 @@ const RestaurantProfile = () => {
     const [showProductModal, setShowProductModal] = useState(false);
 
     const menuData = getMenu(id);
+    const restaurantPromos = PROMOTIONS.filter(p => p.restaurantId === parseInt(id));
 
     // Fallback to localStorage if context is not yet updated
     const currentUser = user || JSON.parse(localStorage.getItem('currentUser'));
@@ -41,6 +44,26 @@ const RestaurantProfile = () => {
         <div style={{ paddingBottom: '100px', backgroundColor: 'var(--bg-secondary)', minHeight: '100vh' }}>
             <ProfileHeader restaurant={RESTAURANT_DATA} />
             <TableManager />
+
+            {restaurantPromos.length > 0 && (
+                <div className="promotions-container" style={{ marginTop: '10px', paddingBottom: '0' }}>
+                    {restaurantPromos.map((promo) => (
+                        <div key={promo.id} className="promo-card" style={{ minWidth: '280px' }}>
+                            <div className="promo-icon">
+                                <span role="img" aria-label="icon">{promo.icon}</span>
+                            </div>
+                            <div className="promo-content">
+                                <h3>{promo.title}</h3>
+                                <p>{promo.description}</p>
+                                <span className="promo-validity">{promo.validUntil}</span>
+                            </div>
+                            <div className="promo-badge">
+                                {promo.discount}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
 
             {menuData.map((section) => (
                 <MenuSection
